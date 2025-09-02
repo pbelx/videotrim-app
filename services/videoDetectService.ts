@@ -45,6 +45,16 @@ class VideoDetectionService {
   public async getVideoMetadata(videoUri: string, retries: number = 3): Promise<VideoMetadata> {
     console.log(`VideoDetectionService: Getting metadata for ${videoUri}`);
 
+    if (Platform.OS === 'android' && Platform.Version === 29) {
+      try {
+        console.log('VideoDetectionService: Using Android 9/10 specific detection path');
+        return await this.detectVideoMetadataAndroid9(videoUri);
+      } catch (error) {
+        console.error('VideoDetectionService: Android 9/10 path failed, proceeding to modern detection:', error);
+        // Fall through to modern detection if Android 9 path fails
+      }
+    }
+
     // First verify the file exists
     try {
       const fileInfo = await FileSystem.getInfoAsync(videoUri);
